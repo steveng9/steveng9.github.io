@@ -464,7 +464,7 @@ a.person:hover { border-color: var(--indigo); color: var(--ink); }
 ::view-transition-group(toy) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
 
 /* ---------------------------------------------------------------- background network */
-/* Soft, slightly 3D nodes and edges behind the inner tabs. Tuned by BG in the script. */
+/* Soft nodes and edges behind the inner tabs, drifting toward the viewer. Tuned by BG in the script. */
 .bg-net { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
 .bg-net.on { opacity: 1; }
 
@@ -2020,58 +2020,76 @@ function toys() {
 }
 
 /* ==================================================================
-   BACKGROUND: a soft network of nodes and edges behind the inner tabs,
-   turning slowly in 3D. Nearer nodes are bigger and brighter, and move
-   more with the scroll and the pointer. Tune it with BG.
+   BACKGROUND: a soft network of nodes and edges behind the inner tabs.
+   The viewer drifts forward through it: nodes appear faint in the
+   distance, grow as they approach, and slide out past the edges of the
+   screen. Each tab sits at its own roll angle (360° / number of tabs),
+   so switching tabs turns the whole constellation. Scrolling shifts it
+   slightly, nearer nodes more. Tune it with BG.
    ================================================================== */
 const BG = {
   tabs: ["research", "publications", "teaching", "cv", "other"], // where it shows
-  nodes: 56,      // how many nodes
+  nodes: 600,     // how many nodes in the volume (roughly a sixth are on screen at once)
   links: 2,       // edges from each node, to random picks among its six nearest
-  speed: 1,       // drift and rotation speed (0 holds it still)
+  speed: .06,     // approach speed, in depth units per second (the field is 3.2 units deep)
   opacity: 1,     // overall strength, 0 to 1
-  parallax: .35,  // how far the nearest nodes shift per pixel scrolled
+  parallax: .12,  // pixels a mid-depth node shifts per pixel scrolled (nearer nodes shift more)
+  turn: .85,      // seconds for a one-tab turn; longer jumps take a little longer
 };
 function bgNet() {
   const cv = $("#bg-net"), ctx = cv.getContext("2d"), R = rng(11);
-  let W = 0, H = 0, raf = 0, last = 0, t = 0, on = false, mx = 0, my = 0, offT = 0;
-  const N = Array.from({ length: BG.nodes }, () => ({ x: R.next() * 2 - 1, y: R.next() * 2 - 1, z: R.next() * 2 - 1,
-    vx: (R.next() - .5) * .04, vy: (R.next() - .5) * .04, vz: (R.next() - .5) * .04, r: .7 + R.next() * 1.3, alt: R.next() < .3 }));
-  const E = [], seen = new Set();
-  N.forEach((a, i) => {
-    const near = N.map((b, j) => [j, (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2]).sort((p, q) => p[1] - q[1]).slice(1, 7);
-    for (let l = 0; l < BG.links; l++) {
-      const j = near[Math.floor(R.next() * near.length)][0], k = i < j ? `${i}-${j}` : `${j}-${i}`;
-      if (!seen.has(k)) { seen.add(k); E.push([i, j]); }
-    }
-  });
-  const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
-  function proj(n, ang) {
-    const c = Math.cos(ang), s = Math.sin(ang), x = n.x * c - n.z * s, z = n.x * s + n.z * c;
-    const p = 1 / (2.2 - z * .7), d = clamp((z + 1.4) / 2.8, 0, 1), sc = reduced ? 0 : 1;
-    const span = H * 1.4;
-    let y = H / 2 + n.y * H * .95 * p - scrollY * BG.parallax * (.25 + d) * sc;
-    y = ((y + H * .2) % span + span) % span - H * .2;
-    return { x: W / 2 + x * W * .95 * p + mx * 16 * d * sc, y: y + my * 10 * d * sc, d };
+  const zF = 3.2, zN = .2, B = zF * 1.02, Lmax = .85, ease = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+  let W = 0, H = 0, S = 1, raf = 0, last = 0, on = false, offT = 0, camY = 0, first = true;
+  let ang = 0, tw = null; // roll angle, and the turn in progress { a0, a1, t0, dur }
+  const node = (z, y0) => ({ x: (R.next() * 2 - 1) * B, y: y0 + (R.next() * 2 - 1) * B, z,
+    vx: (R.next() - .5) * .02, vy: (R.next() - .5) * .02, r: .7 + R.next() * 1.3, alt: R.next() < .3, e: new Set() });
+  const N = Array.from({ length: BG.nodes }, () => node(zN + R.next() * (zF - zN), 0));
+  const d3 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+  function link(i) {
+    const a = N[i], near = N.map((b, j) => [j, d3(a, b)]).sort((p, q) => p[1] - q[1]).slice(1, 7);
+    for (let l = 0; l < BG.links; l++) { const j = near[Math.floor(R.next() * near.length)][0]; a.e.add(j); N[j].e.add(i); }
   }
+  N.forEach((_, i) => link(i));
+  function respawn(i) { // a node that has passed the viewer comes back in the distance
+    for (const j of N[i].e) N[j].e.delete(i);
+    N[i] = node(zF, camY); link(i);
+  }
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; S = Math.hypot(W, H) / 2; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  const camTarget = () => reduced ? 0 : scrollY * BG.parallax * 1.6 / S; // world units; mid depth is z = 1.6
+  const wrap = v => ((v + B) % (2 * B) + 2 * B) % (2 * B) - B;
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    const P = N.map(n => proj(n, t * .035)), maxL = Math.max(W, H) * .3;
-    for (const [i, j] of E) {
-      const a = P[i], b = P[j], L = Math.hypot(a.x - b.x, a.y - b.y);
-      if (L > maxL) continue;
-      seg(ctx, a.x, a.y, b.x, b.y, INK.dot, (1 - L / maxL) * (.1 + .26 * (a.d + b.d) / 2) * BG.opacity, .6 + (a.d + b.d) * .5);
-    }
-    P.map((q, i) => [q, N[i]]).sort((u, v) => u[0].d - v[0].d).forEach(([q, n]) => {
-      const r = n.r * (1.1 + 3.4 * q.d), col = n.alt ? INK.violet : INK.dot;
-      if (q.d > .62) dot(ctx, q.x, q.y, r * 3.2, col, .05 * BG.opacity);
-      dot(ctx, q.x, q.y, r, col, (.14 + .44 * q.d) * BG.opacity);
+    const c = Math.cos(ang), s = Math.sin(ang);
+    const P = N.map(n => {
+      const x = wrap(n.x), y = wrap(n.y - camY), X = x * c - y * s, Y = x * s + y * c;
+      const sx = W / 2 + X / n.z * S, sy = H / 2 + Y / n.z * S;
+      const fade = clamp((zF - n.z) / .6, 0, 1) * clamp((n.z - zN) / .2, 0, 1); // fade in far away, out at the very end
+      return { x, y, sx, sy, d: clamp((zF - n.z) / (zF - .5), 0, 1), fade, vis: sx > -80 && sx < W + 80 && sy > -80 && sy < H + 80 };
+    });
+    N.forEach((a, i) => {
+      for (const j of a.e) {
+        if (j < i) continue;
+        const p = P[i], q = P[j]; if (!p.vis && !q.vis) continue;
+        const L = Math.sqrt((p.x - q.x) ** 2 + (p.y - q.y) ** 2 + (a.z - N[j].z) ** 2); if (L > Lmax) continue;
+        const dd = (p.d + q.d) / 2, long = clamp((S * 1.1 - Math.hypot(p.sx - q.sx, p.sy - q.sy)) / (S * .5), 0, 1); // very near pairs would draw long spikes
+        seg(ctx, p.sx, p.sy, q.sx, q.sy, INK.dot, (1 - L / Lmax) * (.12 + .26 * dd) * long * Math.min(p.fade, q.fade) * BG.opacity, .5 + dd * 1.1);
+      }
+    });
+    N.map((n, i) => i).filter(i => P[i].vis && P[i].fade > 0).sort((i, j) => N[j].z - N[i].z).forEach(i => {
+      const n = N[i], q = P[i], r = Math.min(n.r * 1.9 / n.z, 9), col = n.alt ? INK.violet : INK.dot;
+      if (q.d > .62) dot(ctx, q.sx, q.sy, r * 3.2, col, .05 * q.fade * BG.opacity);
+      dot(ctx, q.sx, q.sy, r, col, (.2 + .42 * q.d) * q.fade * BG.opacity);
     });
   }
   function loop(now) {
-    raf = 0; if (document.hidden || (!on && now > offT)) return;
-    const dt = Math.min((now - last) / 1000, .05) * BG.speed; last = now; t += dt;
-    for (const n of N) for (const k of ["x", "y", "z"]) { n[k] += n["v" + k] * dt; if (Math.abs(n[k]) > 1.15) n["v" + k] = -Math.sign(n[k]) * Math.abs(n["v" + k]); }
+    raf = 0; if (document.hidden || (!on && now > offT)) { if (tw) { ang = tw.a1; tw = null; } return; }
+    const dt = Math.min((now - last) / 1000, .05); last = now;
+    for (let i = 0; i < N.length; i++) {
+      const n = N[i]; n.z -= BG.speed * dt; n.x += n.vx * dt; n.y += n.vy * dt;
+      if (n.z < zN) respawn(i);
+    }
+    camY += (camTarget() - camY) * (1 - Math.exp(-dt * 9)); // follows the scroll, and glides after a jump
+    if (tw) { const p = clamp((now - tw.t0) / tw.dur, 0, 1); ang = tw.a0 + (tw.a1 - tw.a0) * ease(p); if (p >= 1) tw = null; }
     draw(); raf = requestAnimationFrame(loop);
   }
   const start = () => { if (raf || reduced) return; last = performance.now(); raf = requestAnimationFrame(loop); };
@@ -2079,11 +2097,16 @@ function bgNet() {
   addEventListener("resize", () => { size(); draw(); });
   addEventListener("scroll", () => { if (on && reduced) draw(); }, { passive: true });
   document.addEventListener("visibilitychange", () => on && start());
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) addEventListener("pointermove", e => { mx = e.clientX / W * 2 - 1; my = e.clientY / H * 2 - 1; }, { passive: true });
   return {
     show(id) {
       on = BG.tabs.includes(id); cv.classList.toggle("on", on);
-      if (on) { draw(); start(); } else offT = performance.now() + 1000; // let it fade out before stopping
+      const a1 = Math.max(0, TABS.indexOf(id)) * TAU / TABS.length;
+      if (first || reduced) { ang = a1; tw = null; camY = camTarget(); first = false; }
+      else if (a1 !== (tw ? tw.a1 : ang)) {
+        const steps = Math.round(Math.abs(a1 - ang) / (TAU / TABS.length));
+        tw = { a0: ang, a1, t0: performance.now(), dur: BG.turn * 1000 * (1 + .2 * Math.max(0, steps - 1)) };
+      }
+      if (on) { draw(); start(); } else offT = performance.now() + 1000 + (tw ? tw.dur : 0); // let it fade (and finish turning) before stopping
     },
     repaint: draw,
   };
