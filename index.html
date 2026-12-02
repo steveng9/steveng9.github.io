@@ -496,6 +496,97 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: 
   .hero .lead mark { background-size: 100% 100%; }
 }
 </style>
+
+<!-- TRIAL LOOK (2026-11-30): three flat colors, hard edges. Delete this whole <style> block to get the previous look back. -->
+<style id="trial">
+:root:root:root {
+  --blue: #35a6fd; --pink: #cc0066; --cream: #ffffcc; --navy: #000080;
+  --bg: var(--blue); --surface: var(--cream); --surface-2: #f3f3b4; --ink: #000; --ink-2: #14141f;
+  --muted: #2b2b55; --line: rgb(0 0 128 / .35); --peri: transparent; --indigo: #000080; --violet: #cc0066;
+  --dusk: #ffffcc; --on-dusk: #000; --hl: #9fd3f5; --mark-ink: inherit; --dot: #35a6fd;
+  --net: #ffffcc; --net-alt: #cc0066;
+  --grad: linear-gradient(#ffffcc, #ffffcc); --shadow: none; --radius: 0;
+  color-scheme: light;
+}
+/* hard edges everywhere */
+*, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+::selection { background: var(--pink); color: var(--cream); }
+body { -webkit-font-smoothing: auto; }
+a { text-decoration-color: currentColor; }
+mark { background: var(--hl); }
+.theme-btn { display: none; } /* one look, so no light/dark switch while this is on */
+
+/* pink: tab bar, page titles, the name block */
+.nav, .page-title, .cv-top, .hero-text { background: var(--pink); color: var(--cream); }
+.nav { border-bottom: 0; }
+.brand, .brand-mark, .tab, .tab:hover, .tab[aria-current="page"] { color: var(--cream); }
+.tab:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tab[aria-current="page"] { background: var(--cream); color: var(--pink); }
+.tab-ind { display: none; }
+.tabs.more { -webkit-mask-image: none; mask-image: none; }
+.nav :focus-visible, .page-title :focus-visible, .hero-text :focus-visible { outline-color: var(--cream); }
+.page-title, .cv-top { padding: clamp(18px, 3vw, 32px); }
+.cv-top .page-title { padding: 0; }
+.page-title .eyebrow, .page-title p:not(.eyebrow), .page-title a, .cv-top .eyebrow { color: var(--cream); }
+
+/* cream: anything that is read */
+.prose, .entries, .news, .facts, .timeline, .year-group, .pub-tools, .thread > header, .more-btn { background: var(--cream); }
+.prose, .thread > header { padding: clamp(16px, 2.2vw, 26px); }
+.card .prose, .paper .prose, .chart .prose { padding: 0; }
+.entries, .news, .facts { padding: 4px 18px; border: 0; }
+.entries li:first-child { border-top: 0; }
+.entries li:last-child, .news li:last-child { border-bottom: 0; }
+.news li:hover { background: none; }
+.timeline { padding: 10px 20px; }
+.timeline::before { left: calc(20px + 5.2em); background: var(--navy); }
+.year-group { padding: 20px; border-top: 0; }
+.year-group > h2 { color: var(--pink); }
+.pub-tools { padding: 12px 20px; }
+.more-btn { padding: 12px 18px; }
+.thread { border-top: 0; padding-top: 0; }
+.card, .paper, .chart, .repo, .fig, .toy, .person, .chip, .pill, .btn { border-color: transparent; }
+.card, .toy, .toy-stage { background: var(--cream); }
+.chip, .pill, .search input, .toy-btns button { border-color: var(--navy); background: var(--cream); }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--cream); }
+.kind.first { background: var(--pink); color: var(--cream); }
+.card:hover, .repo:hover, .person:hover, .toy:hover, .btn:hover { transform: none; border-color: var(--pink); }
+.btn.primary { background: var(--pink); color: var(--cream); border-color: var(--pink); }
+.linkrow a { text-decoration: underline; }
+.section-head .eyebrow { color: var(--navy); }
+.section-head p:not(.eyebrow), footer { color: #000; }
+footer { border-top: 0; }
+.toy-dlg::backdrop { background: rgb(0 0 128 / .55); backdrop-filter: none; -webkit-backdrop-filter: none; }
+@media (max-width: 720px) { .tabs { gap: 0; } .tab { padding: 8px 6px; letter-spacing: .05em; } }
+.toast, .tip { background: var(--navy); color: var(--cream); }
+
+/* hero: flat blocks over the photo, no scrim */
+.hero { background: var(--navy); }
+.scrim { display: none; }
+.hero > .wrap { width: 100%; }
+.hero-text { padding: clamp(16px, 2vw, 24px) clamp(18px, 2.4vw, 28px); max-width: none; gap: 12px; }
+.hero { padding-bottom: 24px; } .hero h1 { font-size: clamp(2.3rem, 1.6rem + 2.4vw, 3.4rem); } .hero .lead { max-width: 80ch; font-size: clamp(1.15rem, 1rem + .5vw, 1.35rem); }
+.hero h1, .hero .lead, .hero .eyebrow { color: var(--cream); }
+.hero .lead mark { --hl: var(--navy); --mark-ink: var(--cream); background: linear-gradient(var(--navy), var(--navy)) no-repeat 0 0 / 0% 100%; }
+.hero .status { background: var(--cream); color: #000; border: 0; }
+.pulse { background: var(--pink); } .pulse::after { display: none; }
+.hero .btn.primary, .hero .btn:not(.primary) { background: var(--pink); color: var(--cream); border-color: var(--cream); }
+.hero .btn.primary { background: var(--cream); color: #000; }
+.hero .btn:not(.primary):hover { background: var(--cream); color: var(--pink); }
+.stage-cap { background: var(--cream); color: #000; padding: 4px 10px; bottom: auto; top: calc(var(--nav-h) + 16px + 2%); }
+.cv-top .btn.primary { background: var(--cream); color: #000; }
+
+/* research: header only as tall as its content; keep the two swatches and the round legend dot */
+.thread > header { align-self: start; }
+@media (min-width: 861px) { .thread { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 28px; } }
+.toy-tag i { box-shadow: 9px 0 0 var(--toy-b) !important; }
+.toy-side .eyebrow i { box-shadow: 11px 0 0 var(--toy-b) !important; }
+.legend-dot { border-radius: 50% !important; outline: 2px solid var(--pink); }
+
+/* photos: straight, with the plain border */
+.shot:nth-child(n) img { rotate: none; border: 4px solid var(--cream); }
+.shot figcaption { color: #000; }
+.portrait::before { background: var(--pink); border: 0; }
+</style>
 </head>
 <body>
 
@@ -1478,7 +1569,7 @@ function field() {
     ctx.font = "600 12px Cabin, system-ui, sans-serif"; const tw = ctx.measureText(label).width;
     let lx = px + R * .72, ly = py - R * .72 - 8; lx = Math.min(Math.max(lx, 8), W - tw - 20); ly = Math.max(ly, 22);
     ctx.fillStyle = k === 1 ? colors.dusk : colors.surface; ctx.strokeStyle = k === 1 ? colors.violet : colors.ink;
-    ctx.globalAlpha = .96; roundRect(lx - 8, ly - 15, tw + 16, 24, 7); ctx.fill(); ctx.globalAlpha = .25; ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.globalAlpha = .96; roundRect(lx - 8, ly - 15, tw + 16, 24, 0); ctx.fill(); ctx.globalAlpha = .25; ctx.stroke(); ctx.globalAlpha = 1;
     ctx.fillStyle = k === 1 ? "#1b222c" : colors.ink; ctx.textAlign = "left"; ctx.fillText(label, lx, ly + 2);
     if (!reduced && visible) raf = requestAnimationFrame(draw);
   }
@@ -1625,6 +1716,7 @@ let INK = {};
 function readInk() {
   const cs = getComputedStyle(document.documentElement), g = k => cs.getPropertyValue(k).trim();
   INK = { ink: g("--ink"), ink2: g("--ink-2"), muted: g("--muted"), line: g("--line"), surface: g("--surface"), bg: g("--bg"), dot: g("--dot"), violet: g("--violet"), indigo: g("--indigo") };
+  INK.net = g("--net") || INK.dot; INK.netAlt = g("--net-alt") || INK.violet; INK.hard = !!g("--net"); // background network
 }
 const mono = (px, w = 600) => `${Math.min(w, 600)} ${px}px Cabin, system-ui, sans-serif`;
 function dot(ctx, x, y, r, color, a = 1) { ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; }
@@ -1637,7 +1729,7 @@ function label(ctx, s, x, y, color, px = 11, align = "left", w = 600) { ctx.font
 function pill(ctx, s, x, y, fg, bg, px = 11, align = "center") {
   ctx.font = mono(px, 700); const tw = ctx.measureText(s).width, h = px + 9, w = tw + 14;
   const left = align === "center" ? x - w / 2 : align === "right" ? x - w : x;
-  ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(left, y - h / 2, w, h, h / 2); ctx.fill();
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.rect(left, y - h / 2, w, h); ctx.fill();
   label(ctx, s, left + w / 2, y + .5, fg, px, "center", 700);
 }
 // map [0,1] coordinates into the canvas with a margin, and back
@@ -1895,7 +1987,7 @@ const TOYS = {
           // servers
           [[S0, "server 0", v.a, v.oa], [S1, "server 1", v.b, v.ob]].forEach(([p, name, sh, out]) => {
             const [x, y] = at(p), w = big ? 150 : 74, h = big ? 64 : 38, busy = u > 2.4 && u < 3.6;
-            ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, big ? 12 : 8); ctx.fillStyle = INK.surface; ctx.fill();
+            ctx.beginPath(); ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fillStyle = INK.surface; ctx.fill();
             ctx.strokeStyle = B; ctx.globalAlpha = busy ? .95 : .55; ctx.lineWidth = busy ? 2 : 1.2; ctx.stroke(); ctx.globalAlpha = 1;
             label(ctx, name, x, y - h / 2 - (big ? 11 : 8), INK.muted, px - 1, "center");
             const shown = u < 2.2 ? "" : u < 3 ? `${sh}` : `${sh} → ${out}`;
@@ -2081,13 +2173,13 @@ function bgNet() {
         const p = P[i], q = P[j]; if (!p.fade || !q.fade || (!p.vis && !q.vis)) continue;
         const L = Math.sqrt((a.x - N[j].x) ** 2 + (p.y - q.y) ** 2 + (a.z - N[j].z) ** 2); if (L > Lmax) continue;
         const dd = (p.d + q.d) / 2, long = clamp((S * 1.1 - Math.hypot(p.sx - q.sx, p.sy - q.sy)) / (S * .5), 0, 1); // very near pairs would draw long spikes
-        seg(ctx, p.sx, p.sy, q.sx, q.sy, INK.dot, (1 - L / Lmax) * (.12 + .26 * dd) * long * Math.min(p.fade, q.fade) * BG.opacity, .5 + dd * 1.1);
+        seg(ctx, p.sx, p.sy, q.sx, q.sy, INK.net, (1 - L / Lmax) * (INK.hard ? .3 + .5 * dd : .12 + .26 * dd) * long * Math.min(p.fade, q.fade) * BG.opacity, .5 + dd * 1.1);
       }
     });
     N.map((n, i) => i).filter(i => P[i].vis).sort((i, j) => P[j].Z - P[i].Z).forEach(i => {
-      const n = N[i], q = P[i], r = Math.min(n.r * 1.9 / q.Z, 9), col = n.alt ? INK.violet : INK.dot;
-      if (q.d > .62) dot(ctx, q.sx, q.sy, r * 3.2, col, .05 * q.fade * BG.opacity);
-      dot(ctx, q.sx, q.sy, r, col, (.2 + .42 * q.d) * q.fade * BG.opacity);
+      const n = N[i], q = P[i], r = Math.min(n.r * 1.9 / q.Z, 9), col = n.alt ? INK.netAlt : INK.net;
+      if (q.d > .62 && !INK.hard) dot(ctx, q.sx, q.sy, r * 3.2, col, .05 * q.fade * BG.opacity);
+      dot(ctx, q.sx, q.sy, r, col, (INK.hard ? .45 + .55 * q.d : .2 + .42 * q.d) * q.fade * BG.opacity);
     });
   }
   function loop(now) {
