@@ -1104,7 +1104,7 @@ const PUBS = [
   { id: "fairlabels", year: 2026, kind: "preprint", first: true,
     title: "Fairness Labels on Synthetic Tables: The Causal Graph Sets the Price of Parity",
     authors: "Steven Golob, Sikha Pentyala, Martine De Cock",
-    venue: "arXiv preprint arXiv:2612.00911", short: "arXiv 2026", note: "Under review at FAccT 2027",
+    venue: "arXiv preprint arXiv:2612.00911", short: "arXiv 2026", note: "Under review",
     url: "https://arxiv.org/abs/2612.00911",
     links: { arXiv: "https://arxiv.org/abs/2612.00911", PDF: "https://arxiv.org/pdf/2612.00911", Code: "https://github.com/steveng9/CausalFairnessInSDG" },
     abstract: "An organization that cannot share sensitive records can share a synthetic table instead, and recent causal generators let the publisher make this release fair by cutting edges of the graph the generator follows, as DECAF introduced for one GAN. The property travels with the table: every model trained on the release inherits the fairness, and the people those models decide about do too. But the publisher chooses the graph and declares which features are admissible once, for every downstream use, and nothing in the table records those choices or what accuracy the cut spent. How costly such a cut is, what sets its price, and what the fairness label on a table claims to a recipient who will never see the real records are therefore open, and matter to anyone who will be scored by a model trained on a release. We carry DECAF’s cut to CTGAN, to a causal diffusion model and to the tabular foundation model TabPFN (the first causal fairness cuts for the latter two families), and to four differentially private marginal generators, three of which choose their own structure. We test all eight on 11 real datasets about people. To separate the graph’s cost from the generator’s, and the fairness a cut buys from the fairness lost accuracy alone would have bought, we introduce two checks that use only the publisher’s real records: an oracle that prices a graph and an admissibility declaration before any generator runs, and a placebo that asks whether a release closes more gap than scrambling a growing share of its labels would. A mortgage case study ties these questions to who is approved for a loan, and the paper argues for a fairness label that carries the graph, the admissibility declaration and the matched-noise comparison.",
@@ -1236,7 +1236,7 @@ const COMPETITIONS = [
   { year: "2025", win: true, title: "NIST Collaborative Research Cycle", result: "1st place, red team", text: "Reconstruction attacks on de-identified and synthetic tabular data. The entry grew into our PoPETs 2027 SoK.", url: "https://pages.nist.gov/privacy_collaborative_research_cycle/pages/red_team.html" },
   { year: "2025", win: true, title: "CAMDA Health Privacy Challenge", result: "Winner, Track I", text: "Private and realistic synthetic bulk RNA-seq data. I presented our results at ISMB/ECCB 2025 in Liverpool.", url: "https://bipress.boku.ac.at/camda2025/the-camda-contest-challenges/" },
   { year: "2023", win: true, title: "SNAKE (SaNitization Algorithm under attacK … ε)", result: "1st place", text: "Membership inference on differentially private synthetic data. The winning attack became MAMA-MIA (SaTML 2025).", url: "https://www.codabench.org/competitions/879/" },
-  { year: "2022", title: "US–UK PETs Prize Challenge", result: "2nd place", text: "Privacy-preserving federated learning to detect fraudulent transactions across banks and SWIFT data. Became a PoPETs 2024 paper.", url: "https://www.drivendata.org/competitions/group/nist-federated-learning/" },
+  { year: "2023", title: "US–UK PETs Prize Challenge", result: "2nd place", text: "Privacy-preserving federated learning to detect fraudulent transactions across banks and SWIFT data. Became a PoPETs 2024 paper.", url: "https://www.drivendata.org/competitions/group/nist-federated-learning/" },
 ];
 
 const REPOS = [
@@ -1250,7 +1250,7 @@ const REPOS = [
 ];
 
 const AWARDS = [
-  ["2022–26", "Competition results (iDASH, CAMDA, NIST CRC, SNAKE, PETs Prize) are listed on the Research page"],
+  ["2023–26", "Competition results (iDASH, CAMDA, NIST CRC, SNAKE, PETs Prize) are listed on the Research page"],
   ["2026", "Carwein-Andrews Distinguished Fellowship, UW Tacoma (also 2022, 2023)"],
   ["2026", "Outstanding Graduate Research Award, School of Engineering and Technology, UW Tacoma (also 2024, 2025)"],
   ["2025", "WAGS/ProQuest Distinguished Thesis Award, Western Association of Graduate Schools"],
