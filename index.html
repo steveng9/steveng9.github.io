@@ -689,7 +689,7 @@ footer { border-top: 0; }
       <canvas id="field" role="img" aria-label="A cloud of points representing records. Most sit in two dense clusters. A thin branch leads to one isolated yellow point. A probe circle counts how many records fall near it: dozens in the clusters, one at the isolated point."></canvas>
       <figcaption class="fig-cap">
         <span class="eyebrow">Fig. 1</span>
-        <p>Each dot is a person’s record. Move the probe (or let it wander) and it counts how many records look like the one under it. In the dense clusters a record hides among dozens of neighbors. At the end of the branch, <span class="legend-dot" style="background:var(--dusk);box-shadow:0 0 0 1.5px var(--violet)"></span>one record has none, so anything a release reveals about that region points to one person. That is why rare records are reconstructed first: in our PoPETs study, the most atypical 10% of people were reconstructed 3.4 times as well as everyone else.</p>
+        <p>Each dot is a person’s record. Move the probe and it counts how many records look like the one under it. At the end of the branch, <span class="legend-dot" style="background:var(--dusk);box-shadow:0 0 0 1.5px var(--violet)"></span>one record has none, so anything the release reveals there points to one person. In our PoPETs study, the most atypical 10% of people were reconstructed 3.4 times as well as everyone else.</p>
         <a href="#research">Read about the research →</a>
       </figcaption>
     </figure>
@@ -716,11 +716,7 @@ footer { border-top: 0; }
     <p>I study privacy-preserving data releases the way an auditor would, by building the adversary.</p>
   </header>
 
-  <div class="prose">
-    <p>Every synthetic data release carries a promise, and the promise contains two questions. The first is whether the release is safe: can anyone learn something about a real person from it that they could not have learned without that person’s data? The second, asked far less often, is whether it is equally safe for everyone in it, and when it fails, who is exposed first. I design attacks on these releases and use them as measuring instruments for both questions. A membership attack on synthetic cancer data, for example, could reveal that a person had cancer.</p>
-  </div>
-
-  <article class="thread" data-reveal>
+<article class="thread" data-reveal>
     <header><p class="eyebrow">Thread 1</p><h2>Is the release safe?</h2><p>Three dissertation papers, from 15-column census tables to 20,000-gene single-cell data.</p><button class="toy" type="button" data-toy="safe"></button></header>
     <div class="thread-body" id="thread-safe"></div>
   </article>
@@ -729,7 +725,7 @@ footer { border-top: 0; }
     <header><p class="eyebrow">Thread 2</p><h2>Who is exposed first?</h2><p>Averages hide their tails.</p><button class="toy" type="button" data-toy="exposed"></button></header>
     <div class="thread-body">
       <div class="prose">
-        <p>A privacy audit usually reports one number, an average over every record. In our SoK, synthetic data from the diffusion model TabDDPM looks close to safe on average, with a mean row-level reconstruction advantage of 1.4%. Broken down by race, the same release exposes American Indian and Alaska Native individuals (1.1% of the data) at 8.4%, against 1.2% for the White majority. Few synthetic records share a rare combination of public attributes, so each one that does maps back to a single real person. People whose public profiles are the most unusual, as judged by an outlier detector that sees nothing else, are reconstructed 3.4 times as well as everyone else.</p>
+        <p>A privacy audit usually reports one number, an average over every record. In our SoK, a TabDDPM release looks close to safe on average, with a mean reconstruction advantage of 1.4%. Broken down by race, the same release exposes American Indian and Alaska Native individuals (1.1% of the data) at 8.4%.</p>
       </div>
       <figure class="chart" id="chart" style="margin:0">
         <figcaption class="chart-title">TabDDPM release, mean row-level reconstruction advantage by race (%)</figcaption>
@@ -737,7 +733,7 @@ footer { border-top: 0; }
         <p class="chart-cap">Adult dataset, 10,000 rows, random-forest reconstruction from public demographic attributes. Share of the data in parentheses. Dashed line: the mean over everyone. Source: Golob et al., PoPETs 2027, Table 7.</p>
       </figure>
       <div class="prose">
-        <p>The single-cell work finds the same pattern along a different axis. Leakage grows as the number of donors shrinks, and on the AIDA immune atlas with 20 donors (about 43,000 cells) our attack reaches an AUC of 1.00. Differential privacy behaves differently: in the SoK it kept every subgroup within 1.5 times of its mean, which is the evenness its guarantee promises. Across three kinds of data and more than twenty generators, the measurements keep finding that a release’s protection is spread unevenly over the people in it, and that where a person sits in the data decides how much of it they get.</p>
+        <p>The single-cell work finds the same pattern by donor count. Leakage grows as the number of donors shrinks, and with 20 donors our attack reaches an AUC of 1.00.</p>
       </div>
     </div>
   </article>
@@ -746,18 +742,17 @@ footer { border-top: 0; }
     <header><p class="eyebrow">Thread 3 · next</p><h2>One ε, a shaped object</h2><p>Where I want to take this as faculty.</p><button class="toy" type="button" data-toy="shaped"></button></header>
     <div class="thread-body">
       <div class="prose">
-        <p>A differential privacy guarantee is one number, ε, handed to an entire dataset. Data has shape, and the results above suggest that the same ε gives a record in a dense region far more cover than a record out on its own. I want to work on three things. The first is predicting each record’s exposure from the geometry of the data before any attack is run, from quantities such as local density and how well connected a record is to its neighbors. The second is differentially private mechanisms, with proofs, whose noise follows that shape. In single-cell data, for example, much of a cell’s state is shared across donors (its cell type, common biology), and only the donor-specific deviation identifies anyone. The third is privacy for data that is itself a graph of people, such as a pedigree or a referral network, where even deciding what counts as one person’s contribution is a choice about shape.</p>
+        <p>A differential privacy guarantee gives the whole dataset one number, ε, and the results above suggest that the same ε covers a record in a dense region far better than a record out on its own. Next, I want to predict each record’s exposure from the shape of the data before any attack is run, and to design mechanisms whose noise follows that shape.</p>
       </div>
-      <p class="callout">These are directions with first experiments planned, not results yet. The first one is cheap: compare each donor’s connectivity in a nearest-neighbor graph against how often scMAMA-MIA catches them.</p>
     </div>
   </article>
 
   <article class="thread" data-reveal>
-    <header><p class="eyebrow">Also</p><h2>Fairness you can edit in</h2><p>NeurIPS 2026 workshop, FAccT version in progress.</p><button class="toy" type="button" data-toy="fair"></button></header>
+    <header><p class="eyebrow">Also</p><h2>Fairness you can edit in</h2><p>NeurIPS 2026 workshop, with a long version on arXiv.</p><button class="toy" type="button" data-toy="fair"></button></header>
     <div class="thread-body">
       <div class="prose">
-        <p>Whoever generates a synthetic dataset chooses the generating process, and a process can be edited. DECAF showed that three fairness definitions become three sets of edge cuts on one GAN’s causal graph. We ported the cuts to nine generators from three unrelated families (marginals-based, GAN, and diffusion, each with differentially private variants), over 2,520 matched-pair runs on the Adult and COMPAS datasets. The mechanism transfers to all of them. Our causal diffusion backbone produced the fairest release of any family we tested, the cut barely moves fidelity, it costs a downstream classifier about 0.07 to 0.15 AUC on average, and adding privacy guarantees doesn’t make the data less fair.</p>
-        <p>To work out what a cut does on graphs small enough to check by hand, I built a <a href="https://steveng9.github.io/Causal-Synthetic-Data-Generator/" target="_blank" rel="noopener">causal graph lab</a> that runs in the browser. You draw the graph, mark which nodes are protected, admissible, or hidden, and generate a table from it. The lab then shows which paths from the protected attribute to the outcome each fairness definition cuts, how much of the fairness gap each path carries, and what the cut costs a model trained on the table. It also loads the column sets of the 11 benchmark datasets from our experiments.</p>
+        <p>A causal generator can make a synthetic table fair by cutting edges of the graph it follows, as DECAF showed for one GAN. Our workshop paper carried the cuts to nine generators from three families. The long version adds the tabular foundation model TabPFN and four differentially private generators, tests them on 11 real datasets about people, and argues that a table’s fairness label should state the graph and what the cut cost in accuracy.</p>
+        <p>To see what a cut does on graphs small enough to check by hand, I built a <a href="https://steveng9.github.io/Causal-Synthetic-Data-Generator/" target="_blank" rel="noopener">causal graph lab</a> that runs in the browser. You draw the graph, generate a table from it, and see which paths each fairness definition cuts and what the cut costs a model trained on the table.</p>
       </div>
       <div class="linkrow"><a href="https://steveng9.github.io/Causal-Synthetic-Data-Generator/" target="_blank" rel="noopener">Causal graph lab (live)</a><a href="https://arxiv.org/abs/2612.00911" target="_blank" rel="noopener">Long version (arXiv)</a><a href="https://arxiv.org/abs/2609.03180" target="_blank" rel="noopener">Workshop paper (arXiv)</a><a href="pdfs/Causal_Fairness_AI4Good_NeurIPS_2026.pdf" target="_blank" rel="noopener">Workshop PDF</a><a href="https://github.com/steveng9/CausalFairnessInSDG" target="_blank" rel="noopener">Code</a></div>
     </div>
@@ -767,7 +762,7 @@ footer { border-top: 0; }
     <header><p class="eyebrow">Also</p><h2>Computing on data no one can see</h2><p>Secure computation and federated learning, from 2022 to the iDASH 2026 win.</p><button class="toy" type="button" data-toy="mpc"></button></header>
     <div class="thread-body">
       <div class="prose">
-        <p>Before synthetic data, I worked on cryptographic routes to the same goal. Our federated system for detecting fraudulent bank transfers, built on privacy-preserving membership queries across institutions, took second place in the US–UK PETs Prize Challenge and became a PoPETs 2024 paper. A decentralized data marketplace that keeps both buyers’ inputs and sellers’ outputs private appeared at the SIGMOD Data Economy Workshop in 2023. In 2026 our team won first place in Track III of the iDASH privacy and security competition, which asked for fast two-party secure inference of a drug–target interaction model on GPUs. A pharmaceutical company’s candidate drugs are its intellectual property, so the drug is split into secret shares held by two servers, and neither server learns it. We designed SlimDTA, a model that performs fewer operations on the secret drug (in particular fewer of the nonlinear ones, which need the servers to communicate), and a GPU framework that evaluates the linear layers on additive shares and the nonlinear layers with function secret sharing. Ours was the fastest of the four finalist solutions on all three of the organizers’ tests, at 8.1 to 9.2 ms per prediction, and its predictions match the plaintext model to within 0.02%.</p>
+        <p>Before synthetic data, I worked on cryptographic routes to the same goal. Our federated system for detecting fraudulent bank transfers took second place in the US–UK PETs Prize Challenge and became a PoPETs 2024 paper. In 2026 our team won Track III of the iDASH competition with two-party secure inference of a drug–target interaction model on GPUs, the fastest of the four finalists at 8.1 to 9.2 ms per prediction.</p>
       </div>
       <div class="linkrow"><a href="https://arxiv.org/abs/2611.25664" target="_blank" rel="noopener">iDASH write-up (arXiv)</a><a href="https://arxiv.org/pdf/2611.25664" target="_blank" rel="noopener">PDF</a><a href="https://humangenomeprivacy.org/2026/competition-tasks.html" target="_blank" rel="noopener">Competition tasks</a></div>
     </div>
@@ -788,7 +783,7 @@ footer { border-top: 0; }
   </section>
 
   <section class="section" aria-labelledby="comp-h">
-    <div class="section-head"><p class="eyebrow">Tested in public</p><h2 id="comp-h">Competitions</h2><p>Red-team competitions score attacks on data the attacker has never seen, against other teams’ best ideas. They are the closest thing this field has to an external check.</p></div>
+    <div class="section-head"><p class="eyebrow">Tested in public</p><h2 id="comp-h">Competitions</h2><p>Red-team competitions score attacks on data the attacker has never seen, against other teams’ best ideas.</p></div>
     <ol class="timeline" id="timeline"></ol>
   </section>
 
@@ -835,13 +830,9 @@ footer { border-top: 0; }
 <section class="view wrap" id="view-teaching" data-view="teaching" hidden>
   <header class="page-title">
     <p class="eyebrow">Teaching and mentoring</p>
-    <h1>Start where the student is</h1>
+    <h1>Teaching</h1>
+    <p>Before graduate school I tutored math and computer science students, taught snowboarding, and gave private music lessons.</p>
   </header>
-
-  <div class="prose">
-    <p>I presented my master’s thesis about a dozen times: to my committee, at a conference, on a poster, to undergraduates, to a room of university administrators, in thirty minutes and in three. I went in assuming these audiences sat along one line, from non-technical to technical, and that each new version meant sliding along it. The line turned out not to exist. The administrators had no reason to know what a marginal distribution was, but they knew far better than I did what happens to an institution when records it promised to protect turn up somewhere they shouldn’t. The undergraduates could have computed a marginal in a few lines of Python, and had never wondered whether a dataset could be anonymous in the first place. Each audience was missing a different piece, so each version needed a different way in (a picture for one, a worked example for another, an analogy for a third).</p>
-    <p>The first thing I try to do as a teacher is still to find out what the person in front of me already understands, which is rarely what I would have guessed, and start there.</p>
-  </div>
 
   <div class="photo-trio" data-photos="teaching" data-motion-anchor hidden></div>
 
@@ -852,7 +843,7 @@ footer { border-top: 0; }
         <li><span class="when">Fall 2026</span><span class="what"><b>Graduate Teaching Assistant, TCSS 305 Programming Practicum</b><span>UW Tacoma, with Prof. Tom Capaul. Lectures, office hours, assignment design, grading, and one-on-one tutoring for a junior-level programming course.</span></span></li>
         <li><span class="when">Winter 2025</span><span class="what"><b>Graduate Teaching Assistant, TCSS 305 Programming Practicum</b><span>UW Tacoma, with Prof. Charles Bryan. Same course, same duties.</span></span></li>
         <li><span class="when">2021–22</span><span class="what"><b>Quantitative Tutor</b><span>Quantitative and Symbolic Reasoning Center (QuaSR), Evergreen State College. Mathematics, statistics, and computing for students across majors.</span></span></li>
-        <li><span class="when">2020–21</span><span class="what"><b>Snowboard Instructor</b><span>Crystal Mountain. Students aged eight to forty-plus, which is its own lesson in explaining one motion many ways.</span></span></li>
+        <li><span class="when">2020–21</span><span class="what"><b>Snowboard Instructor</b><span>Crystal Mountain. Students aged eight to forty-plus.</span></span></li>
         <li><span class="when">2018</span><span class="what"><b>Lab Instructor, introductory programming</b><span>UW Tacoma. Taught fundamentals of computer science in Python, held office hours, and graded projects and exams.</span></span></li>
         <li><span class="when">2018</span><span class="what"><b>Mathematics Tutor</b><span>Teaching and Learning Center, UW Tacoma; and Oakland High School, Tacoma, through Communities in Schools.</span></span></li>
       </ul>
@@ -864,7 +855,7 @@ footer { border-top: 0; }
         <div class="paper">
           <span class="venue">CAMDA 2026 · bulk RNA-seq red team</span>
           <h3>Three undergraduates, one winning attack</h3>
-          <p>In 2026 I mentored three undergraduates, Charlene Jarrell, Jonathan Kim, and Emma Szebenyi, on our group’s red team for the bulk RNA-seq track of the CAMDA Health Privacy Challenge. Most of them had never seen an adversarial privacy problem. I set the direction and the methods and worked through ideas with them as questions came up. Their attack won the track, and they won the best presentation award at ISMB 2026, where they presented it.</p>
+          <p>In 2026 I mentored three undergraduates, Charlene Jarrell, Jonathan Kim, and Emma Szebenyi, on our group’s red team for the bulk RNA-seq track of the CAMDA Health Privacy Challenge. Their attack won the track, and they won the best presentation award at ISMB 2026.</p>
           <div class="linkrow"><a href="pdfs/CAMDA_Extended_Abstract_2026__Red_Team_Bulk.pdf" target="_blank" rel="noopener">Extended abstract</a><a href="https://github.com/steveng9/CAMDA-26-PPMLHuskies-RedTeam-bulkRNAseq" target="_blank" rel="noopener">Code</a></div>
         </div>
         <ul class="entries">
@@ -875,19 +866,9 @@ footer { border-top: 0; }
     </div>
 
     <div class="cv-row">
-      <h2>In a course</h2>
-      <div class="prose">
-        <p>I finished a bachelor’s and a master’s degree without AI, and now use it every day in research to get other people’s code running and to manage experiments. A student in an introductory course doesn’t have that ordering available, and I think it shapes what a course should ask of them.</p>
-        <p>So on the first day I would ask students what they expect from the course and which tools they already use, and how, and then be just as direct about my own expectations. I would grade the process along with the finished program, since the finished program is now the cheapest part to produce. And I want to try an inverse oral exam: I explain the assignment aloud, carefully and more than once, and the student’s job is to turn what they heard into a written specification and then a working system. Whether or not they use AI, that translation is the work.</p>
-        <p>I also try to be an easy person to ask. Part of what makes a chatbot attractive is that it is easier to ask than a person, and office hours only compete with that if asking me is easy too.</p>
-      </div>
-    </div>
-
-    <!-- DRAFT: confirm this list with Steven before going live. -->
-    <div class="cv-row">
       <h2>Courses</h2>
       <div class="prose">
-        <p>I’m prepared to teach introductory and intermediate programming, data structures, discrete mathematics, machine learning, and computer security. I would like to build a course on data privacy that runs like a red-team competition, with students attacking real synthetic releases and defending their own.</p>
+        <p>I can teach most of a computer science degree, from introductory programming and discrete mathematics to algorithms, operating systems, and machine learning. I would like to teach computer ethics, operating systems in C and Rust side by side, and a new course on privacy in machine learning: differential privacy, federated learning and secure multiparty computation, and adversarial machine learning.</p>
       </div>
     </div>
   </div>
@@ -969,7 +950,7 @@ footer { border-top: 0; }
       <article class="card" data-reveal style="--i:1">
         <span class="kicker">Simulation · 2026</span>
         <h3><a href="https://steveng9.github.io/hierarchical_trades.github.io/" target="_blank" rel="noopener">Hierarchical trades</a></h3>
-        <p>Agents that never move sit on a map where each region is rich in one resource and poor in the others, so they have to trade. Once a trade earns a surplus, another agent can build a trade on top of it. The question is whether hierarchies of institutions emerge from local trading, and what they do once they have.</p>
+        <p>Agents on a map trade for the resources their region lacks, and can build new trades on top of profitable ones. The question is whether hierarchies of institutions emerge from local trading.</p>
         <div class="linkrow"><a href="https://steveng9.github.io/hierarchical_trades.github.io/" target="_blank" rel="noopener">Run it</a><a href="https://stevengolob.substack.com/p/trading-agents-and-trades-built-on" target="_blank" rel="noopener">Post</a><a href="https://github.com/steveng9/hierarchical_trades.github.io" target="_blank" rel="noopener">Code</a></div>
       </article>
       <article class="card" data-reveal style="--i:2">
@@ -981,7 +962,7 @@ footer { border-top: 0; }
       <article class="card" data-reveal style="--i:3">
         <span class="kicker">Agent-based model · 2026</span>
         <h3><a href="https://steveng9.github.io/BirdsInTheGrid/" target="_blank" rel="noopener">Birds in the Grid</a></h3>
-        <p>Mother ducks lead flightless broods from the nest to water across roads, fences, and buildings. The mother knows which way the water is and nothing else. The model counts how many of 500 broods arrive under different street layouts, and which fixes (tunnels, drift fences, gaps in barriers) help.</p>
+        <p>Mother ducks lead flightless broods from the nest to water across roads and fences. The model counts how many of 500 broods arrive under different street layouts, and which fixes help.</p>
         <div class="linkrow"><a href="https://steveng9.github.io/BirdsInTheGrid/" target="_blank" rel="noopener">Run it</a><a href="https://github.com/steveng9/BirdsInTheGrid" target="_blank" rel="noopener">Code</a></div>
       </article>
       <article class="card" data-reveal style="--i:0">
@@ -1005,7 +986,7 @@ footer { border-top: 0; }
       <article class="card" data-reveal>
         <span class="kicker">Course project · TCSS 562 · 2024</span>
         <h3><a href="pdfs/LambdaMap_TCSS562_2024.pdf" target="_blank" rel="noopener">LambdaMap: serverless MapReduce</a></h3>
-        <p>With Austin Bomhold and Simarpal Singh. A master AWS Lambda function invokes N worker Lambdas to run MapReduce, and we compared it with PySpark on Fargate and on EC2 instances of several sizes, for word count and iterative k-means, on cost, runtime, and memory. The project ran on $100 of AWS credits, $82.04 of which it used.</p>
+        <p>With Austin Bomhold and Simarpal Singh: MapReduce on AWS Lambda, compared with PySpark on Fargate and EC2 for cost, runtime, and memory. The project ran on $100 of AWS credits, $82.04 of which it used.</p>
         <div class="linkrow"><a href="pdfs/LambdaMap_TCSS562_2024.pdf" target="_blank" rel="noopener">Report (PDF)</a><a href="https://github.com/steveng9/MapReduceInLambda" target="_blank" rel="noopener">Code</a></div>
       </article>
     </div>
@@ -1017,13 +998,13 @@ footer { border-top: 0; }
       <article class="card" data-reveal style="--i:0">
         <span class="kicker">HTML5 canvas · 2019</span>
         <h3><a href="https://steveng9.github.io/Zerlin/" target="_blank" rel="noopener">Zerlin</a></h3>
-        <p>A Star Wars-themed side-scrolling action game, written with Joshua Atherton and Michael Josten for TCSS 491, Computational Worlds. It took third place in the course’s competition. Click once before expecting sound.</p>
+        <p>A Star Wars-themed side-scroller, written with Joshua Atherton and Michael Josten for TCSS 491. It took third place in the course’s competition.</p>
         <div class="linkrow"><a href="https://steveng9.github.io/Zerlin/" target="_blank" rel="noopener">Play</a><a href="https://github.com/steveng9/Zerlin" target="_blank" rel="noopener">Code</a></div>
       </article>
       <article class="card" data-reveal style="--i:1">
         <span class="kicker">WebRTC · 2026</span>
         <h3><a href="https://steveng9.github.io/3DChess/" target="_blank" rel="noopener">3D chess</a></h3>
-        <p>Chess in an N × N × N cube you can rotate freely. Two players connect peer to peer, and anyone else can drop in to watch. The movement rules are placeholders for now (the obvious generalization of 2D chess).</p>
+        <p>Chess in an N × N × N cube you can rotate. Two players connect peer to peer, and anyone else can watch.</p>
         <div class="linkrow"><a href="https://steveng9.github.io/3DChess/" target="_blank" rel="noopener">Play</a><a href="https://github.com/steveng9/3DChess" target="_blank" rel="noopener">Code</a></div>
       </article>
     </div>
@@ -1407,9 +1388,9 @@ function renderSelected() {
     </article>`).join("");
 
   const blurbs = {
-    mamamia: "Marginals-based generators (MST, PrivBayes, Private-GSD) produce some of the most accurate synthetic tables available, each with a differential privacy guarantee. They measure a handful of low-dimensional statistics of the real data, such as how often each combination of age and income occurs, add noise, and sample a table that matches them. MAMA-MIA starts from the observation that an attacker who knows the generator can work out which statistics it most likely measured: run it 50 times on auxiliary data and count what it picks. Each target is then scored by how much more common its values for those columns are in the synthetic data than in the auxiliary data. Against MST the attack takes 14 minutes and reaches AUC 0.61; the leading shadow-modelling attack, with 4,000 shadow datasets, takes 1.78 days to reach 0.60.",
-    sok: "A membership attack asks whether you were in the data. A reconstruction attack fills in your hidden values from a few public ones. We sorted the reconstruction attacks in the literature by the structure they exploit, added new ones where the taxonomy had gaps, and ran fourteen attacks against thirteen generators on five datasets. On a fixed release, switching attacks moves the risk a few points; switching generators moves it by tens. Differential privacy lowers reconstruction steadily up to ε≈10, then levels off at whatever the synthesizer can represent. The infrastructure came from our first-place NIST CRC 2025 entry.",
-    scmamamia: "Single-cell RNA-seq data has about 20,000 genes per cell, and attacks built for 15-column tables fall to chance on it. scMAMA-MIA reads the Gaussian copula that the generator scDesign2 fits and scores each donor’s cells by their Mahalanobis distance to it. It is the first attack that performs meaningfully above random guessing against state-of-the-art scRNA-seq generators, and it transfers to scDesign3 and scVI without knowing which generator was used. Adding noise to the copula as a defense brings AUC from 0.66 to near chance (0.54), at a cost in fidelity. The work started during my visit to Ghent University and VIB with Jonathan Peck.",
+    mamamia: "Marginals-based generators such as MST measure a few low-dimensional statistics of the real data, add noise, and sample a table that matches them. MAMA-MIA works out which statistics the generator most likely measured and checks which records those statistics favor. Against MST it reaches AUC 0.61 in 14 minutes; the leading shadow-modelling attack takes 1.78 days to reach 0.60.",
+    sok: "A reconstruction attack fills in a person’s hidden values from a few public ones. We ran fourteen attacks against thirteen generators on five datasets. On a fixed release, switching attacks moves the risk a few points, and switching generators moves it by tens.",
+    scmamamia: "Attacks built for 15-column tables fall to chance on single-cell data, which has about 20,000 genes per cell. scMAMA-MIA scores each donor’s cells against the Gaussian copula the generator fits, and is the first attack meaningfully above random guessing against these generators. The work started during my visit to Ghent University and VIB.",
   };
   const order = ["mamamia", "sok", "scmamamia"];
   $("#thread-safe").innerHTML = order.map(id => {
