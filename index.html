@@ -596,6 +596,23 @@ footer { border-top: 0; }
 .shot:nth-child(n) img { rotate: none; border: 4px solid var(--paper); }
 .shot figcaption { color: #000; }
 .portrait::before { background: var(--accent); border: 0; }
+
+/* hero, 2026-12-30: the photos get their own band and the name block sits below it,
+   overlapping only the band's bottom edge, so it no longer covers faces. The band is
+   its own clipped box, so the photos' parallax never shows its edges. */
+.hero { --band: calc(var(--nav-h) + clamp(300px, 62svh, 620px)); --overlap: 36px;
+  min-height: 0; display: block; overflow: visible; background: none;
+  padding: calc(var(--band) - var(--overlap)) 0 24px; }
+.hero-band { position: absolute; inset: 0 0 auto; height: var(--band); overflow: hidden; z-index: -2; background: var(--deep); }
+.stage { z-index: 0; }
+.stage-cap { z-index: 1; }
+@media (max-width: 760px) { .hero { --band: calc(var(--nav-h) + clamp(240px, 48svh, 420px)); --overlap: 24px; } }
+
+/* portrait: the photo is scaled up inside its frame, and its scroll movement is capped
+   below that margin, so the frame never shows a strip of background above or below it.
+   scale 1.18 leaves 9% of the frame's height on each side; the cap (5%) plus the
+   pointer lean (8px) stays inside it. */
+.portrait img { scale: 1.18; translate: 0 clamp(-5%, var(--move-y, 0px), 5%); }
 </style>
 </head>
 <body>
@@ -637,14 +654,17 @@ footer { border-top: 0; }
 <section class="view wrap" id="view-home" data-view="home">
 
   <div class="hero" data-motion-anchor data-lean>
-    <div class="stage" data-parallax="-0.22" aria-hidden="true"><div class="stage-in" id="stage"></div></div>
+    <div class="hero-band" aria-hidden="true">
+      <div class="stage" data-parallax="-0.22"><div class="stage-in" id="stage"></div></div>
+      <p class="stage-cap" id="stage-cap"></p>
+    </div>
     <div class="scrim" aria-hidden="true"></div>
-    <p class="stage-cap" id="stage-cap" aria-hidden="true"></p>
     <div class="wrap">
       <div class="hero-text hero-in" data-parallax="0.09">
         <p class="eyebrow">PhD candidate · Computer Science · University of Washington Tacoma</p>
         <h1><span>Steven</span> <span>Golob</span></h1>
-        <p class="lead">I build privacy attacks on synthetic data, to test whether a release that is supposed to be safe to share really is, and <mark>when it isn’t, who is exposed first.</mark></p>
+        <!-- WAS (to 2026-12-30): I build privacy attacks on synthetic data, to test whether a release that is supposed to be safe to share really is, and <mark>when it isn’t, who is exposed first.</mark> -->
+        <p class="lead">I study the high-dimensional <mark>spaces, shapes and manifolds of generative AI objects</mark> (like synthetic data) to show what personal information they leak. Several of my attacks are the state of the art at finding these leaks, and their results inform policy decisions about personal data.</p>
         <p class="status"><span class="pulse" aria-hidden="true"></span>On the faculty job market, 2026–27 · defending May 2027</p>
         <div class="links">
           <a class="btn primary" href="Steven_Golob_CV.pdf" target="_blank" rel="noopener"><svg><use href="#i-doc"/></svg>CV (PDF)</a>
